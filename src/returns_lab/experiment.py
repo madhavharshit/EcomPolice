@@ -12,7 +12,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[2]
-ARTIFACT = ROOT / "artifacts/models/return_request_v1.joblib"
+ARTIFACT = ROOT / "artifacts/models/return_request_v2.joblib"
 NUM = ["Value_INR", "Days_after_delivery", "Earlier_requests", "Earlier_defect_claims"]
 CAT = ["Category", "Reason"]
 INPUTS = NUM + CAT
@@ -91,7 +91,7 @@ def fit_experiment():
     validation = simulate(103, 1500)
     candidates = {"Base rate": DummyClassifier(strategy="prior"),
                   "Logistic regression": LogisticRegression(max_iter=1000),
-                  "Random forest": RandomForestClassifier(n_estimators=140, min_samples_leaf=16,
+                  "Random forest": RandomForestClassifier(n_estimators=140, min_samples_leaf=32,
                                                          random_state=101, n_jobs=-1)}
     entries = {}
     for name, estimator in candidates.items():

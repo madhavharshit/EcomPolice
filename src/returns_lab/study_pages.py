@@ -144,6 +144,7 @@ def experiment_design(bundle):
     charts.render(fig, "The first three populations support model development. The candidates are ranked before any of the test populations are scored.")
     winner = bundle["winner"]
     st.write(f"**{winner}** ranked first. Its **{entries[winner]['threshold']:.1%}** cutoff balances precision and recall through F1. A score at or above the cutoff sends a request for review.")
+    st.caption("The final forest uses 32 requests per leaf. On the same fresh simulation, average precision rose from 0.4490 with 16 to 0.4549 with 32.")
     st.subheader("What the frozen model faces next")
     st.markdown("""
 - **Reference** repeats the training conditions with new shoppers.

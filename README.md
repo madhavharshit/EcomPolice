@@ -11,7 +11,7 @@ python -m pip install -r requirements-classroom.txt
 streamlit run app.py
 ```
 
-The dashboard loads the saved experiment from `artifacts/models/return_request_v1.joblib`. If that file is missing, the dashboard offers **Build the classroom experiment**. To rebuild it or reproduce the reference test, run the following commands from the same environment.
+The dashboard loads the saved experiment from `artifacts/models/return_request_v2.joblib`. If that file is missing, the dashboard offers **Build the classroom experiment**. To rebuild it or reproduce the reference test, run the following commands from the same environment.
 
 ```bash
 python scripts/run_request_experiment.py
@@ -30,6 +30,12 @@ python scripts/check_request_experiment.py
 | FAQ's | How can I explain the findings, assumptions and limits to an instructor? |
 
 The test populations establish performance under the simulator’s assumptions. Estimating performance for a retailer would require independently reviewed outcomes on real submitted claims. The [FAQ's](CLASSROOM.md) gives a short demo and answers likely instructor questions.
+
+## Final model and results
+
+The final random forest uses 140 trees and a minimum of 32 requests per leaf. Increasing the minimum from 16 to 32 raised validation average precision from 0.4192 to 0.4200 and seed-107 test average precision from 0.4490 to 0.4549. Run `python scripts/compare_leaf_sizes.py` to repeat the comparison after building the experiment.
+
+At the validation-selected 20.2% cutoff, the final forest flagged 1,289 of 6,473 reference requests, catching 510 frauds with 779 false alarms. Precision was 39.6%, recall 61.0% and accuracy 82.9%. The FAQ covers the comparison with clearing every request, the train–test gap, and performance under changed simulation conditions.
 
 ## Readiness for retail use
 

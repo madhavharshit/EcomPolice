@@ -36,3 +36,6 @@ secrets/
 *.pem
 *.key
 
+
+# Ship the fitted classroom model used by the presentation.
+!artifacts/models/return_request_v2.joblib

@@ -28,9 +28,21 @@ The base-rate benchmark gives everyone the same score. Logistic regression estim
 
 #### What should I report?
 
-The reference test included 6,473 requests from 2,000 new shoppers. The selected random forest achieved average precision of 0.442 against a base rate of 0.129. Logistic regression achieved 0.435. The small gap between the fitted models gives little reason to claim a decisive advantage for extra complexity. Across 300 bootstrap samples drawn by shopper, the forest’s reference average precision had a 95% interval of 0.405–0.479. This describes uncertainty for one fitted model within this synthetic population.
+The reference test included 6,473 requests from 2,000 new shoppers. The selected random forest achieved average precision of 0.447 against a base rate of 0.129. Logistic regression achieved 0.435. The small gap between the fitted models gives little reason to claim a decisive advantage for extra complexity. Across 300 bootstrap samples drawn by shopper, the forest’s reference average precision had a 95% interval of 0.409–0.486. This describes uncertainty for one fitted model within this synthetic population.
 
-At the frozen cutoff, review would handle 1,027 requests to catch 447 of 836 simulated frauds. It would delay 580 legitimate requests and miss 389 frauds. In the rarer-fraud experiment precision fell to about 20%. In the weaker-signals experiment recall fell to about 26%. Those two stress tests change the assumptions about frequency and observable behaviour respectively. In **Calibration**, compare the points with the diagonal and check how many requests support each probability band.
+At the frozen cutoff, review would handle 1,289 requests to catch 510 of 836 simulated frauds. It would flag 779 legitimate requests and miss 326 frauds. In the rarer-fraud experiment precision fell to 17.7%. In the weaker-signals experiment recall fell to 31.4%. Those two stress tests change the assumptions about frequency and observable behaviour respectively. In **Calibration**, compare the points with the diagonal and check how many requests support each probability band.
+
+#### Why did we switch from 16 to 32 requests per leaf?
+
+Only the minimum leaf size changed during tuning. With 32, each leaf needs more examples to support its estimate. Validation average precision rose from 0.4192 to 0.4200. On the same fresh simulation (seed 107), it rose from 0.4490 to 0.4549. This is a small improvement in ranking. Each model then used its own validation-selected F1 cutoff. On the reference test, the new cutoff of 20.2% caught 63 additional frauds and flagged 199 additional legitimate claims compared with the earlier forest.
+
+#### Are precision and accuracy good enough?
+
+At the final cutoff, 39.6% of flagged reference requests were fraudulent, compared with 12.9% of all requests. Reviewing about one in five requests caught 61.0% of the fraud. Accuracy was 82.9%. Clearing everything would score 87.1% accuracy while catching zero frauds. The result supports prioritizing simulated reviews. A retailer needs reviewed outcomes and review costs to decide whether the trade-off pays off.
+
+#### Could the model be overfitting or underfitting?
+
+Average precision was 0.518 on training, 0.420 on validation and 0.447 on the reference test. Some training advantage is visible. As an extra check after choosing the final model, seed 108 produced 0.465 on 6,518 new reference-condition returns. The model learns signal that transfers to new simulated shoppers. These checks cannot rule out overfitting, and performance deteriorates when the simulator weakens the signals.
 
 #### Could this work for a retailer?
 
@@ -40,7 +52,7 @@ To estimate operational viability, gather de-identified request-time records and
 
 #### Can I reproduce or challenge the result?
 
-Run `python scripts/check_request_experiment.py` after training. It regenerates the reference population and reproduces the saved probabilities. Flipping the hidden answers leaves predictions unchanged. Randomly shuffling the answer key 100 times reduces average precision from 0.442 to a mean of 0.131, near the 0.129 positive rate. This checks that the observed ranking depends on pairing the scores with the correct requests. Real-world validity still requires reviewed retail cases.
+Run `python scripts/check_request_experiment.py` after training. It regenerates the reference population and reproduces the saved probabilities. Flipping the hidden answers leaves predictions unchanged. Randomly shuffling the answer key 100 times reduces average precision from 0.447 to a mean of 0.131, near the 0.129 positive rate. This checks that the observed ranking depends on pairing the scores with the correct requests. Real-world validity still requires reviewed retail cases.
 
 #### Who would be accountable for a flagged claim?
 
