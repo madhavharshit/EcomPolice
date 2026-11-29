@@ -1,123 +1,54 @@
 # EcomPolice
 
-EcomPolice is a synthetic e-commerce return analytics project built for academic demonstration. It takes generated Indian e-commerce data through generation, quality auditing, preprocessing, exploratory analysis, leakage-aware feature engineering, and ML experiment design.
+EcomPolice scores individual e-commerce return requests for review. A simulator supplies a hidden fraudulent or legitimate outcome for each request. The dashboard lets you inspect a prediction, reveal the simulated outcome, and measure how often the model catches fraud or delays a legitimate return.
 
-> Synthetic-only project. Simulated scenario labels are not verified fraud labels, and a returned order is not automatically suspicious.
+## Run the classroom dashboard
 
-## What is included
-
-- Synthetic customers, products, orders, deliveries, returns, labels, and controlled defects
-- Six teacher-ready Jupyter notebooks
-- A reproducible preprocessing and feature-engineering pipeline
-- Dataset validation and a customer-grouped ML experiment plan
-- A local Streamlit presentation dashboard
-- Automated tests and audit reports
-
-## Workflow
-
-```mermaid
-flowchart LR
-    A[Synthetic generator] --> B[Clean source tables]
-    A --> C[Messy source tables]
-    A --> D[Labels and defect manifest]
-    B --> E[01 Data overview]
-    B --> F[03 Exploratory analysis]
-    C --> G[02 Data quality analysis]
-    C --> H[04 Preprocessing audit]
-    D --> H
-    B --> I[05 Feature engineering]
-    D --> I
-    H --> J[cleaned_orders.csv]
-    I --> K[Return and customer features]
-    K --> L[06 ML dataset validation]
-    L --> M[Customer-grouped experiment design]
-    J --> N[Streamlit demo app]
-    K --> N
-    M --> N
-```
-
-## Run the presentation app
+From the project folder, activate your Python environment and run these commands.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate       # Windows: .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-classroom.txt
 streamlit run app.py
 ```
 
-The app presents the project overview, data-quality evidence, EDA, engineered features, and ML experiment design. It is read-only: it does not train a model or make fraud decisions.
-
-## Notebook order
-
-| # | Notebook | Focus |
-|---:|---|---|
-| 1 | [01_synthetic_data_overview.ipynb](notebooks/synthetic_pipeline/01_synthetic_data_overview.ipynb) | Entities, schemas, IDs, and synthetic-data limitations |
-| 2 | [02_data_quality_analysis.ipynb](notebooks/synthetic_pipeline/02_data_quality_analysis.ipynb) | Controlled defects in messy data |
-| 3 | [03_exploratory_data_analysis.ipynb](notebooks/synthetic_pipeline/03_exploratory_data_analysis.ipynb) | Customer, order, delivery, and return patterns |
-| 4 | [04_data_preprocessing.ipynb](notebooks/synthetic_pipeline/04_data_preprocessing.ipynb) | Conservative cleaning, flags, joins, and before/after evidence |
-| 5 | [05_feature_engineering_and_model_ready_data.ipynb](notebooks/synthetic_pipeline/05_feature_engineering_and_model_ready_data.ipynb) | Chronological customer-history features |
-| 6 | [06_ml_dataset_validation.ipynb](notebooks/ml/06_ml_dataset_validation.ipynb) | Feature validation and grouped experiment design |
-
-In VS Code, install the Python and Jupyter extensions, select the `.venv` interpreter as the notebook kernel, then run the notebooks top to bottom.
-
-## Project structure
-
-```text
-app.py                         Streamlit presentation application
-notebooks/                     Academic notebook series
-data/synthetic/clean/          Valid generator output
-data/synthetic/messy/          Controlled defective copies
-data/synthetic/labels/         Separate generator-defined labels
-data/synthetic/manifests/      Defect manifest and data dictionary
-data/processed/                Derived cleaned, feature, target, and split files
-reports/                       Audit, validation, and experiment reports
-scripts/                       Reproducible pipeline entry points
-tests/                         Automated validation tests
-archive/kaggle_workflow/       Preserved but inactive legacy material
-```
-
-## Rebuild derived outputs
-
-Source tables are preserved. These commands recreate only derived outputs and reports:
+The dashboard loads the saved experiment from `artifacts/models/return_request_v1.joblib`. If that file is missing, the dashboard offers **Build the classroom experiment**. To rebuild it or reproduce the reference test, run the following commands from the same environment.
 
 ```bash
-PYTHONPATH=src python scripts/run_preprocessing_audit.py
-PYTHONPATH=src python scripts/run_feature_engineering.py
-PYTHONPATH=src python scripts/run_ml_dataset_validation.py
+python scripts/run_request_experiment.py
+python scripts/check_request_experiment.py
 ```
 
-Regenerate the synthetic source data only if you deliberately want a new dataset:
+## Present the experiment
 
-```bash
-PYTHONPATH=src python -m synthetic_data.run
-```
-
-## Main outputs
-
-| Output | Purpose |
+| Sidebar page | Question it answers |
 |---|---|
-| `cleaned_orders.csv` | One-row-per-order analytical dataset with quality flags |
-| `return_level_features.csv` | Features available at return-request time |
-| `customer_level_features.csv` | Customer-level historical summary |
-| `return_level_targets.csv` | Separate simulated targets aligned by stable IDs |
-| `return_level_split_assignments.csv` | Reproducible customer-grouped train/validation/test split |
-| `preprocessing_audit_report.md` | Before/after cleaning evidence |
-| `feature_engineering_report.md` | Prediction point and feature logic |
-| `ml_dataset_validation_report.md` | Dataset diagnostics and limitations |
-| `ml_experiment_design.md` | Leakage-safe future modelling plan |
+| Your returns | Which requests would go to review in a fresh simulation? Reveal the answer key to inspect mistakes. |
+| Simulation data | Explore monthly volume, category and reason counts, value distributions, box and scatter plots, and numeric correlations across three test populations. |
+| Features & labels | Compare reason and timing by simulated outcome, then trace a caught case, false alarm, missed fraud or correct clearance back to its six inputs and earlier requests. |
+| Experiment design | How are training, calibration, model selection and independent testing separated? |
+| Return evaluation | Inspect the confusion matrix, score distributions, precision–recall and ROC curves, calibration plot, and comparison across models and test populations. |
+| FAQ's | How can I explain the findings, assumptions and limits to an instructor? |
 
-## Validation
+The test populations establish performance under the simulator’s assumptions. Estimating performance for a retailer would require independently reviewed outcomes on real submitted claims. The [FAQ's](CLASSROOM.md) gives a short demo and answers likely instructor questions.
+
+## Readiness for retail use
+
+The classroom workflow covers simulation, training, calibration, independent synthetic testing and review-queue scoring. Operational validation requires adjudicated retail outcomes, a later test period, and comparison with current review rules at equal capacity. A pilot also needs verified request-time feeds, reviewer decisions and appeals, versioned audit records, and monitoring for missing inputs or changing error rates. The FAQ explains these next steps.
+
+## Verify a build
 
 ```bash
+python scripts/check_request_experiment.py
 PYTHONPATH=src python -m unittest discover -s tests
 ```
 
-The test suite covers IDs, foreign keys, chronology, controlled defects, duplicate handling, one-row-per-order output, historical feature calculations, target separation, and grouped splitting.
+<details>
+<summary>Background study files</summary>
 
-## Important limitations
+The earlier order and customer study is preserved in the notebooks, processed CSVs and reports. Its customer-level scenario labels belong to a separate experiment. The classroom dashboard runs from the saved return-request experiment alone.
 
-- All data, labels, and patterns are generated assumptions for classroom use.
-- Scenario labels stay outside feature inputs.
-- Historical features use only information available before each return request.
-- No model is trained, evaluated, deployed, or used to label real customers.
-- The archived Kaggle workflow is preserved only for reference and is not part of the active project.
+- [Order dataset and preprocessing notebooks](notebooks/synthetic_pipeline/)
+- [Dataset validation notebook](notebooks/ml/06_ml_dataset_validation.ipynb)
+- Historical audit and evaluation reports are generated locally under `reports/`.
+
+</details>

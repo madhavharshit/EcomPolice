@@ -24,6 +24,7 @@ ENV/
 data/interim/*
 data/processed/*
 reports/*
+artifacts/models/*
 !data/interim/.gitkeep
 !data/processed/.gitkeep
 !reports/.gitkeep
