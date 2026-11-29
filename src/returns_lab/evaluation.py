@@ -1,8 +1,9 @@
 """Instructor-facing evaluation of the frozen request classifier."""
+import pandas as pd
 import streamlit as st
 
 from . import charts
-from .experiment import REGIMES, measures
+from .experiment import ROOT, REGIMES, measures
 
 
 def comparison(bundle):
@@ -21,12 +22,25 @@ def comparison(bundle):
     st.caption(f"The selected model’s reference AP has a 95% shopper-bootstrap interval of {lo:.3f}–{hi:.3f}. This measures sampling variation within the reference simulation.")
 
 
+def equal_budget():
+    st.subheader("Does leaf size 32 catch more fraud at the same workload?")
+    st.write("Both forests rank the same 6,473 reference returns, including 836 simulated frauds. Each row gives both models the same number of review slots. The two budgets come from their original validation-selected cutoffs.")
+    table = pd.read_csv(ROOT / "artifacts/evaluation/equal_budget_reference.csv")
+    st.dataframe(table.style.format({"F1 · leaf 16": "{:.4f}", "F1 · leaf 32": "{:.4f}"}),
+                 hide_index=True, width="stretch")
+    st.write("At the original cutoffs, catches rose from **447 to 510**. Giving leaf 16 the larger queue alone raises its catch from **447 to 513**. Switching to leaf 32 at that same budget brings it to **510**.")
+    st.caption("On this sample, 262 extra reviews explain the increase. The better ranking at a fixed budget changes with the queue size. Leaf 32 remains the final model based on validation average precision.")
+
+
 def evidence(bundle):
     st.title("Return evaluation")
     winner = bundle["winner"]
     frozen = bundle["entries"][winner]["threshold"]
     st.write(f"**{winner}** was selected on validation data. These results use new simulated shoppers and the saved review cutoff of **{frozen:.1%}**.")
-    view = st.radio("Inspect the evidence", ["Review decisions", "Ranking", "Calibration", "Compare models"], horizontal=True)
+    view = st.radio("Inspect the evidence", ["Review decisions", "Ranking", "Calibration", "Compare models", "Equal review budget"], horizontal=True)
+    if view == "Equal review budget":
+        equal_budget()
+        return
     if view == "Compare models":
         comparison(bundle)
         return

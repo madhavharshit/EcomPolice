@@ -36,6 +36,10 @@ At the frozen cutoff, review would handle 1,289 requests to catch 510 of 836 sim
 
 Only the minimum leaf size changed during tuning. With 32, each leaf needs more examples to support its estimate. Validation average precision rose from 0.4192 to 0.4200. On the same fresh simulation (seed 107), it rose from 0.4490 to 0.4549. This is a small improvement in ranking. Each model then used its own validation-selected F1 cutoff. On the reference test, the new cutoff of 20.2% caught 63 additional frauds and flagged 199 additional legitimate claims compared with the earlier forest.
 
+#### Did the new forest catch more fraud because it reviewed more returns?
+
+Open **Return evaluation → Equal review budget**. At 1,027 reviews, leaf 16 caught 447 frauds and leaf 32 caught 449. At 1,289 reviews, leaf 16 caught 513 and leaf 32 caught 510. Giving the original model 262 more slots caught 66 more frauds. Switching models at the larger budget reduced that total by three, giving the observed net gain of 63. These counts apply to the reference test.
+
 #### Are precision and accuracy good enough?
 
 At the final cutoff, 39.6% of flagged reference requests were fraudulent, compared with 12.9% of all requests. Reviewing about one in five requests caught 61.0% of the fraud. Accuracy was 82.9%. Clearing everything would score 87.1% accuracy while catching zero frauds. The result supports prioritizing simulated reviews. A retailer needs reviewed outcomes and review costs to decide whether the trade-off pays off.

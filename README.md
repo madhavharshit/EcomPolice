@@ -37,6 +37,8 @@ The final random forest uses 140 trees and a minimum of 32 requests per leaf. In
 
 At the validation-selected 20.2% cutoff, the final forest flagged 1,289 of 6,473 reference requests, catching 510 frauds with 779 false alarms. Precision was 39.6%, recall 61.0% and accuracy 82.9%. The FAQ covers the comparison with clearing every request, the train–test gap, and performance under changed simulation conditions.
 
+In **Return evaluation → Equal review budget**, compare both forests on identical queues. At 1,027 reviews, leaf 32 caught two more frauds (449 versus 447). At 1,289 it caught three fewer (510 versus 513). The larger workload explains the gain in total catches on this reference sample. The leaf-size comparison script also regenerates the table from the ranked scores, breaking ties by request ID.
+
 ## Readiness for retail use
 
 The classroom workflow covers simulation, training, calibration, independent synthetic testing and review-queue scoring. Operational validation requires adjudicated retail outcomes, a later test period, and comparison with current review rules at equal capacity. A pilot also needs verified request-time feeds, reviewer decisions and appeals, versioned audit records, and monitoring for missing inputs or changing error rates. The FAQ explains these next steps.
