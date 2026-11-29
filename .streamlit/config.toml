@@ -4,3 +4,7 @@ primaryColor = "#b75408"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f2f4f5"
 textColor = "#19232c"
+
+[server]
+fileWatcherType = "poll"
+runOnSave = true
